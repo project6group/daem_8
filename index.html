@@ -518,15 +518,56 @@ const AI=[{ar:["يقرأ كمًّا هائلًا","يتدرّب النموذج �
 const AIT={ar:["ماذا يعني هذا لك؟","كلما أعطيته سياقًا أوضح كان ردّه أدق، وراجع المعلومات المهمة في مصدر موثوق قبل اعتمادها."],en:["What this means for you","The clearer the context you give, the better the reply. Check important facts in a trusted source before relying on them."]};
 function renderAI(){$("#aig").innerHTML=AI.map((s,i)=>`<article class="step"><span class="sn" aria-hidden="true">${i+1}</span><h3>${L(s)[0]}</h3><p>${L(s)[1]}</p></article>`).join("");$("#aic").innerHTML=`<b>${L(AIT)[0]}</b><p>${L(AIT)[1]}</p>`}
 const FM={short:{ar:"اكتب بضع كلمات على الأقل.",en:"Please write at least a few words."},sending:{ar:"جارٍ الإرسال…",en:"Sending…"},ok:{ar:"تم استلام رسالتك. شكرًا لك.",en:"Your message was received. Thank you."},err:{ar:"تعذّر الإرسال. حاول مرة أخرى بعد قليل.",en:"Sending failed. Please try again shortly."},demo:{ar:"هذه نسخة تجريبية: لم تُرسَل الرسالة. سيعمل الإرسال الفعلي بعد ربط قاعدة البيانات.",en:"This is a prototype: the message was not sent. Real sending works once the database is connected."}};
-$("#fbf").addEventListener("submit",async e=>{e.preventDefault();const s=$("#fbs"),m=$("#fbm").value.trim();
- if(m.length<5){s.textContent=L(FM.short);$("#fbm").focus();return}
- const rec={type:document.querySelector('input[name=fbt]:checked').value,message:m.slice(0,2000),contact:$("#fbc").value.trim().slice(0,200),lang,page:location.hash||"#home",at:new Date().toISOString()};
+
+$("#fbf").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const s=$("#fbs"),m=$("#fbm").value.trim();
+
+ if(m.length<5){
+  s.textContent=L(FM.short);
+  $("#fbm").focus();
+  return;
+ }
+
+ const type=document.querySelector('input[name=fbt]:checked').value;
+ const contact=$("#fbc").value.trim();
+
  s.textContent=L(FM.sending);
- try{const db=window.claude&&await claude.use("db"),us=window.claude&&await claude.use("user");
-  if(!db||!us){s.textContent=L(FM.demo);return}const uid=await us.id();
-  await db.collection("feedback/"+uid+"/items").doc(Date.now()+"-"+Math.random().toString(36).slice(2,8)).set(rec);
-  $("#fbm").value="";$("#fbc").value="";s.textContent=L(FM.ok)}
- catch(x){s.textContent=L(/not_|denied|permission/i.test(String(x&&(x.code||x.message)))?FM.demo:FM.err)}});
+
+ try{
+  const response=await fetch("https://formsubmit.co/ajax/projectdaemgroup@gmail.com",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Accept":"application/json"
+   },
+   body:JSON.stringify({
+    _subject:"رسالة جديدة من موقع داعم",
+    _template:"table",
+    _captcha:"false",
+    "نوع الرسالة":type,
+    "الرسالة":m,
+    "وسيلة التواصل":contact,
+    "اللغة":lang,
+    "الصفحة":location.hash||"#home"
+   })
+  });
+
+  const result=await response.json();
+
+  if(!response.ok || result.success!== "true" && result.success!==true){
+   throw new Error("Sending failed");
+  }
+
+  $("#fbm").value="";
+  $("#fbc").value="";
+  s.textContent=L(FM.ok);
+
+ }catch(error){
+  s.textContent=L(FM.err);
+ }
+});
+
 Object.assign(MU,{tools:{ar:"الأدوات المقترحة",en:"Suggested tools"},disc:{ar:"الخطط والأسعار والحدود تتغير باستمرار، فراجع الموقع الرسمي قبل الاشتراك، وراجع نتائج أي أداة قبل اعتمادها.",en:"Plans, prices and limits change often. Check the official site before subscribing, and review any tool’s output before relying on it."},mtip:{ar:"افتح «التفاصيل الكاملة» في أي بطاقة",en:"Open “Full details” on any card"},all:{ar:"الكل",en:"All"}});
 const PAL=[["#2A1458","#6D3FC7"],["#4B1D6B","#C2410C"],["#10305C","#3F51C4"],["#2A1458","#A02E8C"],["#5A2A9E","#B5470C"]];
 const ls=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
