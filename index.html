@@ -556,7 +556,7 @@ $("#fbf").addEventListener("submit",async e=>{
   const result=await response.json();
 
   if(!response.ok || result.success!== "true" && result.success!==true){
-   throw new Error("Sending failed");
+throw new Error(result.message || "Sending failed");
   }
 
   $("#fbm").value="";
@@ -564,7 +564,7 @@ $("#fbf").addEventListener("submit",async e=>{
   s.textContent=L(FM.ok);
 
  }catch(error){
-  s.textContent=L(FM.err);
+s.textContent=error.message || L(FM.err);
  }
 });
 
