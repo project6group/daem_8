@@ -782,7 +782,16 @@ document.addEventListener("click",async e=>{if(!e.target.closest("#dlbtn"))retur
   const bin=atob(PDFB64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   await d.save({filename:"daem-unesco-ai-ethics-guide.pdf",data:new Blob([u8],{type:"application/pdf"})});toast(L(DM.ok))}
  catch(x){const c=x&&x.code;if(c==="declined")return;toast(L(c==="unavailable"||c==="host_unavailable"||c==="not_granted"?DM.na:DM.err))}});
-lang=st.get("daem-lang")==="en"?"en":"ar";
+
+document.addEventListener("click", e => {
+  if (!e.target.closest("#dlbtn")) return;
+
+  window.open(
+    "https://drive.google.com/file/d/1YfYi0ixlVB8e_-K7UJUuudXLzAJFA-m8/preview",
+    "_blank",
+    "noopener,noreferrer"
+  );
+});
 setTheme(st.get("daem-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
 apply();route();addEventListener("hashchange",route);
 </script>
